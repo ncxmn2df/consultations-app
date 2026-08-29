@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { asset } from './asset'
 import { useApp } from './state'
 import { Button } from './ui'
 
-const MARK = '/icons/onboard-check.svg'
+const MARK = asset('/icons/onboard-check.svg')
 
 function Ticks({ filled }: { filled: number }) {
   return (

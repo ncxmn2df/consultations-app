@@ -14,6 +14,7 @@ import {
 } from './data'
 import { useApp } from './state'
 import { tap } from './motion'
+import { asset } from './asset'
 import {
   BackHeader,
   Button,
@@ -77,7 +78,7 @@ export function HomeScreen() {
       </div>
       <div className="enter enter-d2" style={{ padding: '0 14px 16px' }}>
         <button className="field" style={{ width: '100%' }} onClick={() => setTab('search')}>
-          <img src="/icons/tab-search.svg" alt="" width={16} height={16} style={{ flexShrink: 0, opacity: 0.7 }} />
+          <img src={asset('/icons/tab-search.svg')} alt="" width={16} height={16} style={{ flexShrink: 0, opacity: 0.7 }} />
           <span className="muted" style={{ fontSize: 15 }}>
             Doctors, hospitals, specialties
           </span>

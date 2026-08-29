@@ -22,15 +22,16 @@ import {
 import { CheckinScreen, PrepScreen, ReadyScreen, TakenScreen } from './clinic'
 import { DiscoveryScreen, LocationScreen, SplashScreen } from './onboarding'
 import { AppState, useApp } from './state'
+import { asset } from './asset'
 import { viewMotion } from './motion'
 import { StatusBar } from './ui'
 
 const TABS = [
-  { id: 'home' as const, label: 'Home', src: '/icons/tab-home-muted.svg', srcOn: '/icons/tab-home.svg' },
-  { id: 'search' as const, label: 'Search', src: '/icons/tab-search.svg' },
-  { id: 'appointments' as const, label: 'Visits', src: '/icons/tab-visits.svg' },
-  { id: 'alerts' as const, label: 'Records', src: '/icons/tab-alerts.svg' },
-  { id: 'account' as const, label: 'You', src: '/icons/tab-you.svg' },
+  { id: 'home' as const, label: 'Home', src: asset('/icons/tab-home-muted.svg'), srcOn: asset('/icons/tab-home.svg') },
+  { id: 'search' as const, label: 'Search', src: asset('/icons/tab-search.svg') },
+  { id: 'appointments' as const, label: 'Visits', src: asset('/icons/tab-visits.svg') },
+  { id: 'alerts' as const, label: 'Records', src: asset('/icons/tab-alerts.svg') },
+  { id: 'account' as const, label: 'You', src: asset('/icons/tab-you.svg') },
 ]
 
 function Tabs() {

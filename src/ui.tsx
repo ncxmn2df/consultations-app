@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { ConsultKind, Doctor } from './types'
 import { rupees } from './data'
 import { tap } from './motion'
+import { asset } from './asset'
 
 export function StatusBar({ light }: { light?: boolean }) {
   const t = new Intl.DateTimeFormat('en-IN', {
@@ -96,7 +97,7 @@ export function SearchField({
 }) {
   return (
     <label className="field">
-      <img src="/icons/tab-search.svg" alt="" width={16} height={16} style={{ flexShrink: 0, opacity: 0.7 }} />
+      <img src={asset('/icons/tab-search.svg')} alt="" width={16} height={16} style={{ flexShrink: 0, opacity: 0.7 }} />
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
