@@ -9,7 +9,6 @@ import {
   formatTime,
   formatWhen,
   PATIENT,
-  practiceLine,
   prepChecklist,
   reviews,
   rupees,
