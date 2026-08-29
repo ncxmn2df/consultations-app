@@ -56,11 +56,11 @@ function OnboardFrame({
           ))}
         </div>
       </div>
-      <div className="row enter enter-d4" style={{ padding: '14px 24px 28px', gap: 10, alignItems: 'center' }}>
-        <Button variant="accent" style={{ flex: 1 }} onClick={goNext}>
+      <div className="onboard-cta enter enter-d4">
+        <Button variant="accent" onClick={goNext}>
           Continue
         </Button>
-        <button onClick={skip} style={{ padding: '17px 16px', fontWeight: 800, fontSize: 14, color: 'var(--ink-soft)' }}>
+        <button className="onboard-skip" onClick={skip}>
           Skip
         </button>
       </div>
