@@ -1,18 +1,10 @@
 import { useState } from 'react'
-import { doctorById, formatTime, rupees } from './data'
+import { doctorById, formatTime, prepChecklist, rupees, visitPurposeLabel } from './data'
 import { useApp } from './state'
 import { BackHeader, Button } from './ui'
 
-const HOSPITAL = 'Rowan Cross'
+const HOSPITAL = 'Venkateshwar Hospital'
 const DEPT = 'Cardiology, 2nd floor'
-
-const PREP = [
-  ['Previous ECG or cardiology reports', 'Dr Mehta asked for these when he accepted the booking'],
-  ['Your current prescription list', 'Including the levothyroxine on your record'],
-  ['Photo ID', 'Rowan Cross requires it for first visits'],
-  ['Complete the cardiology form', '4 questions, 2 minutes, in the app'],
-  ['Arrive by 10:15', "Fifteen minutes before, per the hospital's guidance"],
-]
 
 function Fact({ k, v }: { k: string; v: string }) {
   return (
@@ -61,6 +53,9 @@ export function PrepScreen({ id }: { id: string }) {
   const a = appointments.find((x) => x.id === id)
   const [done, setDone] = useState<number[]>([])
   if (!a) return null
+  const d = doctorById(a.doctorId)
+  const items = prepChecklist(a.kind, a.visitPurpose)
+  const place = d.location === 'Online' ? HOSPITAL : d.location
 
   return (
     <div className="nav-stack">
@@ -68,17 +63,17 @@ export function PrepScreen({ id }: { id: string }) {
       <div className="screen">
         <div style={{ padding: '0 22px 16px' }}>
           <p className="eyebrow-accent" style={{ margin: 0 }}>
-            Tomorrow, {formatTime(a.startsAt)} · {HOSPITAL}
+            {visitPurposeLabel(a.visitPurpose)} · {place}
           </p>
           <h1 className="h-serif" style={{ fontSize: 28, margin: '8px 0 0' }}>
             Before you go
           </h1>
           <p className="muted" style={{ margin: '8px 0 0', fontSize: 13 }}>
-            {done.length} of {PREP.length} done
+            {done.length} of {items.length} done
           </p>
         </div>
         <hr className="rule" />
-        {PREP.map(([title, sub], i) => {
+        {items.map(([title, sub], i) => {
           const on = done.includes(i)
           return (
             <button
@@ -113,6 +108,7 @@ export function CheckinScreen({ id }: { id: string }) {
   const d = doctorById(a?.doctorId ?? 'arjun')
   const [busy, setBusy] = useState(false)
   if (!a) return null
+  const place = d.location === 'Online' ? HOSPITAL : d.location
 
   return (
     <div className="nav-stack">
@@ -123,7 +119,7 @@ export function CheckinScreen({ id }: { id: string }) {
             Not checked in yet
           </p>
           <h1 className="h-serif" style={{ fontSize: 29, margin: '8px 0 0', letterSpacing: '-0.75px' }}>
-            You’re near {HOSPITAL}
+            You’re near {place}
           </h1>
           <p style={{ color: 'var(--ink-2)', fontSize: 14, lineHeight: '21.7px', margin: '12px 0 0' }}>
             We can see you’re within 200 metres. Check in from here and skip the reception queue — or do it at the desk
@@ -131,7 +127,7 @@ export function CheckinScreen({ id }: { id: string }) {
           </p>
         </div>
         <MapStrip label="Now" />
-        <Fact k="Hospital" v={HOSPITAL} />
+        <Fact k="Hospital" v={place} />
         <Fact k="Department" v={DEPT} />
         <Fact k="Doctor" v={d.name} />
         <Fact k="Booked" v={formatTime(a.startsAt)} />
@@ -163,6 +159,7 @@ export function ReadyScreen({ id }: { id: string }) {
   const d = doctorById(a?.doctorId ?? 'arjun')
   if (!a) return null
   const last = d.name.split(' ').slice(-1)[0]
+  const place = d.location === 'Online' ? HOSPITAL : d.location
 
   return (
     <div className="nav-stack">
@@ -180,7 +177,7 @@ export function ReadyScreen({ id }: { id: string }) {
           </p>
         </div>
         <MapStrip label="Now" />
-        <Fact k="Hospital" v={HOSPITAL} />
+        <Fact k="Hospital" v={place} />
         <Fact k="Department" v={DEPT} />
         <Fact k="Doctor" v={d.name} />
         <Fact k="Booked" v={formatTime(a.startsAt)} />
@@ -206,7 +203,7 @@ export function TakenScreen() {
   const options = [
     {
       title: '10:45 tomorrow, same doctor',
-      sub: 'Dr Mehta, cardiology, Rowan Cross — 15 minutes later',
+      sub: 'Dr Mehta, cardiology, Venkateshwar Hospital — 15 minutes later',
       run: () => {
         const t = new Date()
         t.setDate(t.getDate() + 1)
@@ -228,7 +225,7 @@ export function TakenScreen() {
     },
     {
       title: 'Dr Leah Fenwick, 10:30 tomorrow',
-      sub: 'Cardiology, Rowan Cross, same time you wanted',
+      sub: 'Cardiology, Venkateshwar Hospital, same time you wanted',
       run: () => {
         const t = new Date()
         t.setDate(t.getDate() + 1)

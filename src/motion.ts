@@ -14,7 +14,8 @@ export function viewMotion(name: string) {
   if (name === 'waiting' || name === 'preConsult' || name === 'video' || name === 'checkin' || name === 'ready')
     return 'view-calm'
   if (name === 'prep' || name === 'taken') return 'view-focus'
-  if (name === 'onboard' || name === 'location' || name === 'splash') return 'view-soft'
+  if (name === 'onboard' || name === 'onboardCare' || name === 'onboardArrive' || name === 'location' || name === 'splash')
+    return 'view-soft'
   if (name === 'tabs') return 'view-tab'
   return 'view-soft'
 }

@@ -20,19 +20,65 @@ import {
   WaitingScreen,
 } from './screens'
 import { CheckinScreen, PrepScreen, ReadyScreen, TakenScreen } from './clinic'
-import { DiscoveryScreen, LocationScreen, SplashScreen } from './onboarding'
+import { DiscoveryScreen, CareScreen, ArriveScreen, LocationScreen, SplashScreen } from './onboarding'
+import { useState, type SVGProps } from 'react'
 import { AppState, useApp } from './state'
-import { asset } from './asset'
-import { viewMotion } from './motion'
+import { tap, viewMotion } from './motion'
 import { StatusBar } from './ui'
+import type { TabId } from './types'
 
-const TABS = [
-  { id: 'home' as const, label: 'Home', src: asset('/icons/tab-home-muted.svg'), srcOn: asset('/icons/tab-home.svg') },
-  { id: 'search' as const, label: 'Search', src: asset('/icons/tab-search.svg') },
-  { id: 'appointments' as const, label: 'Visits', src: asset('/icons/tab-visits.svg') },
-  { id: 'alerts' as const, label: 'Records', src: asset('/icons/tab-alerts.svg') },
-  { id: 'account' as const, label: 'You', src: asset('/icons/tab-you.svg') },
+const TABS: { id: TabId; label: string }[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'search', label: 'Search' },
+  { id: 'appointments', label: 'Visits' },
+  { id: 'alerts', label: 'Records' },
+  { id: 'account', label: 'You' },
 ]
+
+function TabIcon({ id, ...props }: { id: TabId } & SVGProps<SVGSVGElement>) {
+  const common: SVGProps<SVGSVGElement> = {
+    className: 'tab-ico',
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    'aria-hidden': true,
+    ...props,
+  }
+  if (id === 'home') {
+    return (
+      <svg {...common}>
+        <path d="M4 11.2 12 4.2 20 11.2V20.2H4V11.2" />
+      </svg>
+    )
+  }
+  if (id === 'search') {
+    return (
+      <svg {...common}>
+        <circle cx="11" cy="11" r="6.4" />
+        <path d="M15.7 15.7 20.2 20.2" />
+      </svg>
+    )
+  }
+  if (id === 'appointments') {
+    return (
+      <svg {...common}>
+        <path d="M4 6H20V20.2H4V6M4 9.6H20M8 4.1V8M16 4.1V8M8.4 13.2H11.8M8.4 16.6H15.8" />
+      </svg>
+    )
+  }
+  if (id === 'alerts') {
+    return (
+      <svg {...common}>
+        <path d="M4 4H14.2L20 9.8V20.2H4V4M9 10.4H14.8M9 13.8H16M9 17.2H13.4" />
+      </svg>
+    )
+  }
+  return (
+    <svg {...common}>
+      <circle cx="12" cy="8" r="3.7" />
+      <path d="M4 20.2c0-3.6 3.4-5.6 8-5.6s8 2 8 5.6" />
+    </svg>
+  )
+}
 
 function Tabs() {
   const { tab } = useApp()
@@ -55,6 +101,7 @@ function Tabs() {
 
 function TabBar() {
   const { tab, setTab, stack } = useApp()
+  const [pop, setPop] = useState<{ id: TabId; n: number } | null>(null)
   if (stack[stack.length - 1].name !== 'tabs') return null
   const idx = TABS.findIndex((t) => t.id === tab)
   return (
@@ -64,15 +111,23 @@ function TabBar() {
       </span>
       {TABS.map((it) => {
         const on = tab === it.id
+        const popping = pop?.id === it.id
         return (
           <button
             key={it.id}
-            className={`tab ${on ? 'active' : ''}`}
-            onClick={() => setTab(it.id)}
+            className={`tab ${on ? 'active' : ''} ${popping ? 'pop' : ''}`}
+            onClick={() => {
+              tap(10)
+              setPop({ id: it.id, n: Date.now() })
+              setTab(it.id)
+            }}
+            onAnimationEnd={(e) => {
+              if (e.animationName === 'tab-icon-pop') setPop((p) => (p?.id === it.id ? null : p))
+            }}
             aria-current={on ? 'page' : undefined}
             aria-label={it.label}
           >
-            <img src={on && 'srcOn' in it && it.srcOn ? it.srcOn : it.src} alt="" width={23} height={23} />
+            <TabIcon key={popping ? pop.n : it.id} id={it.id} />
           </button>
         )
       })}
@@ -88,6 +143,10 @@ function StackView() {
       return <SplashScreen />
     case 'onboard':
       return <DiscoveryScreen />
+    case 'onboardCare':
+      return <CareScreen />
+    case 'onboardArrive':
+      return <ArriveScreen />
     case 'location':
       return <LocationScreen />
     case 'tabs':
@@ -132,11 +191,17 @@ function StackView() {
 function Stack() {
   const { stack } = useApp()
   const top = stack[stack.length - 1]
-  const key = top.name === 'tabs' || top.name === 'splash' || top.name === 'onboard' || top.name === 'location'
-    ? top.name
-    : 'id' in top
-      ? `${top.name}-${top.id}`
-      : top.name
+  const key =
+    top.name === 'tabs' ||
+    top.name === 'splash' ||
+    top.name === 'onboard' ||
+    top.name === 'onboardCare' ||
+    top.name === 'onboardArrive' ||
+    top.name === 'location'
+      ? top.name
+      : 'id' in top
+        ? `${top.name}-${top.id}`
+        : top.name
   return (
     <div key={key} className={`view ${viewMotion(top.name)}`}>
       <StackView />

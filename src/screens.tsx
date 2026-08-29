@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import {
   DEFAULT_NEED,
   NEED_CHOICES,
@@ -9,8 +9,12 @@ import {
   formatTime,
   formatWhen,
   PATIENT,
+  practiceLine,
+  prepChecklist,
   reviews,
   rupees,
+  VISIT_PURPOSES,
+  visitPurposeLabel,
 } from './data'
 import { useApp } from './state'
 import { tap } from './motion'
@@ -34,6 +38,60 @@ function greetingWord() {
   return 'Evening'
 }
 
+function VisitCard({
+  doctor,
+  when,
+  booked,
+}: {
+  doctor: (typeof doctors)[number]
+  when: string
+  booked?: boolean
+}) {
+  const { push, setDraft } = useApp()
+  return (
+    <div className="visit-card glass-card">
+      <div className="loc-grid" style={{ opacity: 0.28 }} />
+      <div className="visit-card-body">
+        <div className="row space-between" style={{ alignItems: 'flex-start', gap: 10 }}>
+          <span className="eyebrow-accent">
+            {booked && <span className="live-dot" aria-hidden />}
+            {when}
+          </span>
+          <span className="eyebrow" style={{ fontWeight: 800, letterSpacing: '0.1em' }}>
+            Hospital
+          </span>
+        </div>
+        <div className="visit-card-name">{doctor.name}</div>
+        <div className="visit-card-meta">
+          {doctor.specialty} · {doctor.location}
+          {doctor.distance ? `, ${doctor.distance}` : ''}
+        </div>
+        <div className="visit-cta">
+          <Button
+            variant="primary"
+            block
+            onClick={() => {
+              setDraft({ doctorId: doctor.id, fee: doctor.fee, slot: null, kind: null, fromDoctor: true })
+              push({ name: 'consultType' })
+            }}
+          >
+            Book visit
+          </Button>
+          <Button
+            variant="ghost"
+            block
+            onClick={() =>
+              booked ? push({ name: 'appointment', id: 'apt-hospital' }) : push({ name: 'doctor', id: doctor.id })
+            }
+          >
+            Details
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function HomeScreen() {
   const { push, setTab } = useApp()
   const hospital = doctorById('arjun')
@@ -47,12 +105,13 @@ export function HomeScreen() {
       },
     },
     {
-      title: 'Rowan Cross',
-      sub: 'Hospital · 12 min',
+      title: 'Indira Gandhi Hospital',
+      sub: 'Dwarka · 8 min',
       when: 'Tomorrow 09:00',
       onClick: () => setTab('search'),
     },
   ]
+  const nearby = ['sagarika', 'rajeev', 'madhukar'].map((id) => doctorById(id))
 
   return (
     <div className="screen">
@@ -60,20 +119,22 @@ export function HomeScreen() {
         <p className="eyebrow" style={{ margin: 0 }}>
           {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
         </p>
-        <h1 className="h-serif" style={{ fontSize: 36, margin: '8px 0 0', letterSpacing: '-1.08px' }}>
+        <h1 className="h-serif home-hello" style={{ margin: '8px 0 0' }}>
           {greetingWord()}, {PATIENT.firstName}
         </h1>
       </div>
       <div className="enter enter-d1" style={{ padding: '0 14px 14px' }}>
-        <button className="hero-need" onClick={() => push({ name: 'needText' })}>
-          <div style={{ fontWeight: 800, fontSize: 27, letterSpacing: '-0.59px', lineHeight: '28.62px' }}>
-            What do you need
-            <br />
-            help with?
-          </div>
-          <p style={{ margin: '10px 0 0', fontSize: 13, lineHeight: '20.15px', opacity: 0.9, fontWeight: 400 }}>
-            Answer in your own words. We’ll show you the ways to get seen.
-          </p>
+        <p className="eyebrow" style={{ margin: '0 0 8px 4px' }}>
+          Start here
+        </p>
+        <button className="btn btn-accent btn-block need-start" onClick={() => push({ name: 'needText' })}>
+          <span>
+            What do you need help with?
+            <small>Tell us in your own words</small>
+          </span>
+          <span className="need-start-go" aria-hidden>
+            ›
+          </span>
         </button>
       </div>
       <div className="enter enter-d2" style={{ padding: '0 14px 16px' }}>
@@ -84,39 +145,11 @@ export function HomeScreen() {
           </span>
         </button>
       </div>
-      <div className="glass-card enter enter-d3" style={{ margin: '0 14px', padding: '17px 19px 17px 20px', position: 'relative', overflow: 'hidden' }}>
-        <div className="loc-grid" style={{ opacity: 0.35 }} />
-        <div style={{ position: 'relative', zIndex: 1 }}>
-        <div className="row space-between">
-          <span className="eyebrow-accent">
-            <span className="live-dot" aria-hidden />
-            Tomorrow, 10:30
-          </span>
-          <span className="eyebrow" style={{ fontWeight: 800, letterSpacing: '0.1em' }}>
-            Hospital
-          </span>
-        </div>
-        <div style={{ fontWeight: 800, fontSize: 18, marginTop: 6 }}>{hospital.name}</div>
-        <div style={{ color: 'var(--ink-soft)', fontSize: 13, marginTop: 2 }}>
-          Cardiology · Rowan Cross, 12 min away
-        </div>
-        <div className="row" style={{ marginTop: 11, gap: 8 }}>
-          <Button
-            variant="primary"
-            style={{ minHeight: 40, padding: '10px 14px', fontSize: 12 }}
-            onClick={() => push({ name: 'prep', id: 'apt-hospital' })}
-          >
-            Prepare for visit
-          </Button>
-          <Button
-            variant="ghost"
-            style={{ minHeight: 40, padding: '10px 16px', fontSize: 12 }}
-            onClick={() => push({ name: 'appointment', id: 'apt-hospital' })}
-          >
-            Details
-          </Button>
-        </div>
-        </div>
+      <div className="home-visits">
+        <VisitCard doctor={hospital} when="Tomorrow, 10:30" booked />
+        {nearby.map((d) => (
+          <VisitCard key={d.id} doctor={d} when={d.nextSlot} />
+        ))}
       </div>
       <p className="eyebrow" style={{ padding: '17px 22px 10px' }}>
         Because you saw Dr Sandoval in March
@@ -217,7 +250,16 @@ export function NeedTextScreen() {
         />
         <div className="voice-wave" aria-hidden>
           {WAVE.map((h, i) => (
-            <i key={i} style={{ height: `${h}px`, opacity: 0.3 + h / 50 }} />
+            <i
+              key={i}
+              style={
+                {
+                  '--h': `${h}px`,
+                  '--o': String(0.28 + h / 48),
+                  '--d': `${(i * 0.012).toFixed(3)}s`,
+                } as CSSProperties
+              }
+            />
           ))}
         </div>
         <div className="topic-block">
@@ -242,7 +284,7 @@ export function NeedTextScreen() {
           block
           variant="accent"
           onClick={() => {
-            setDraft({ need: text, doctorId: 'meera', kind: 'video' })
+            setDraft({ need: text, doctorId: 'meera', kind: 'video', fromDoctor: false })
             push({ name: 'consultType' })
           }}
         >
@@ -280,12 +322,15 @@ export function ConsultTypeScreen() {
                 key={o.kind}
                 onClick={() => {
                   tap()
-                  setDraft({
-                    kind: o.kind,
-                    fee: o.price,
-                    doctorId: o.kind === 'clinic' ? 'arjun' : draft.doctorId ?? 'meera',
-                  })
-                  push({ name: 'doctors' })
+                  const current = draft.doctorId
+                  const nextId =
+                    o.kind === 'clinic'
+                      ? current && doctorById(current).location !== 'Online'
+                        ? current
+                        : 'arjun'
+                      : current ?? 'meera'
+                  setDraft({ kind: o.kind, fee: o.price, doctorId: nextId })
+                  push(draft.fromDoctor ? { name: 'schedule' } : { name: 'doctors' })
                 }}
                 className={`card ${on ? 'soonest' : ''}`}
                 style={{
@@ -414,6 +459,8 @@ export function SearchScreen() {
       (d) =>
         d.name.toLowerCase().includes(s) ||
         d.specialty.toLowerCase().includes(s) ||
+        d.location.toLowerCase().includes(s) ||
+        d.credentials.toLowerCase().includes(s) ||
         d.expertise.some((e) => e.toLowerCase().includes(s)),
     )
   }, [q])
@@ -421,7 +468,7 @@ export function SearchScreen() {
   return (
     <div className="screen">
       <div className="padded" style={{ paddingTop: 8 }}>
-        <SearchField value={q} onChange={setQ} placeholder="skin, cardiology, Dr Meera…" />
+        <SearchField value={q} onChange={setQ} placeholder="skin, cardiology, Dwarka, Dr Meera…" />
       </div>
       {q && list.length === 0 && (
         <div style={{ padding: 22 }}>
@@ -459,7 +506,8 @@ export function DoctorScreen({ id }: { id: string }) {
       if (kind === 'video') {
         setDraft({ doctorId: d.id, kind: 'video', fee: d.fee })
       } else {
-        setDraft({ doctorId: 'arjun', kind: 'clinic', fee: doctorById('arjun').fee })
+        const clinicId = d.location === 'Online' ? 'arjun' : d.id
+        setDraft({ doctorId: clinicId, kind: 'clinic', fee: doctorById(clinicId).fee })
       }
       push({ name: 'schedule' })
     }, 160)
@@ -479,6 +527,13 @@ export function DoctorScreen({ id }: { id: string }) {
               {d.specialty} · {d.years} years
               <br />
               {d.credentials}
+              {d.location !== 'Online' && (
+                <>
+                  <br />
+                  {d.location}
+                  {d.distance ? ` · ${d.distance}` : ''}
+                </>
+              )}
             </p>
             <p style={{ color: 'var(--ink-soft)', fontSize: 12, margin: '6px 0 0' }}>{d.languages.join(', ')}</p>
           </div>
@@ -690,7 +745,7 @@ function ConfirmLine({
 }
 
 export function ConfirmScreen() {
-  const { pop, push, draft, jumpTo, stack } = useApp()
+  const { pop, push, draft, setDraft, jumpTo, stack } = useApp()
   const d = doctorById(draft.doctorId ?? 'meera')
   const fee = draft.fee ?? d.fee
   return (
@@ -713,7 +768,9 @@ export function ConfirmScreen() {
           k="Mode"
           v={draft.kind === 'clinic' ? 'In person, 30 minutes' : 'Online video, 15 minutes'}
           action="Switch"
-          onClick={() => jumpTo('consultType')}
+          onClick={() =>
+            stack.some((r) => r.name === 'consultType') ? jumpTo('consultType') : push({ name: 'consultType' })
+          }
         />
         <ConfirmLine
           k="When"
@@ -723,6 +780,22 @@ export function ConfirmScreen() {
         />
         <ConfirmLine k="Patient" v={`${PATIENT.fullName}, ${PATIENT.age}`} />
         <ConfirmLine k="Reason" v={draft.need.split('.')[0]} action="Edit" onClick={() => jumpTo('needText')} />
+        <div style={{ padding: '14px 22px 16px', borderBottom: '0.8px solid var(--line)' }}>
+          <p className="eyebrow" style={{ margin: '0 0 10px' }}>
+            Visit type
+          </p>
+          <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+            {VISIT_PURPOSES.map((p) => (
+              <Chip
+                key={p.id}
+                selected={draft.visitPurpose === p.id}
+                onClick={() => setDraft({ visitPurpose: p.id })}
+              >
+                {p.label}
+              </Chip>
+            ))}
+          </div>
+        </div>
         <ConfirmLine k="Fee" v={`${rupees(fee)} consultation`} />
         <div
           className="row space-between"
@@ -830,12 +903,40 @@ export function PaymentScreen() {
 }
 
 export function SuccessScreen() {
-  const { resetToTabs, lastBookedId, appointments, draft, push, setTab } = useApp()
+  const {
+    pop,
+    resetToTabs,
+    lastBookedId,
+    appointments,
+    draft,
+    push,
+    setTab,
+    setVisitPurpose,
+    setAppointmentKind,
+    setDraft,
+    showToast,
+  } = useApp()
   const apt = appointments.find((a) => a.id === lastBookedId) ?? appointments[0]
   const d = doctorById(apt?.doctorId ?? draft.doctorId ?? 'meera')
   const when = apt ? formatWhen(apt.startsAt) : ''
+  const hospital = (apt?.kind ?? draft.kind) === 'clinic'
+  const [modeOpen, setModeOpen] = useState(false)
+  const [purposeOpen, setPurposeOpen] = useState(false)
+  const purpose = apt?.visitPurpose ?? draft.visitPurpose
+
+  function goPrepare() {
+    if (!apt) return
+    push(hospital ? { name: 'prep', id: apt.id } : { name: 'preConsult', id: apt.id })
+  }
+
+  function finish() {
+    setTab('appointments')
+    resetToTabs()
+  }
+
   return (
     <div className="nav-stack">
+      <BackHeader onBack={pop} />
       <div className="screen">
         <div style={{ padding: '8px 22px 20px' }}>
           <div className="found-mark">✓</div>
@@ -851,40 +952,97 @@ export function SuccessScreen() {
         </div>
         <hr className="rule" />
         <ConfirmLine k="Doctor" v={d.name} />
-        <ConfirmLine k="Mode" v={`${kindLabel(apt?.kind ?? 'video')}, 15 min`} />
+        <ConfirmLine
+          k="Mode"
+          v={hospital ? 'Hospital visit, 15 min' : 'Online video, 15 min'}
+          action="Change"
+          onClick={() => setModeOpen(true)}
+        />
+        <ConfirmLine k="Visit type" v={visitPurposeLabel(purpose)} action="Change" onClick={() => setPurposeOpen(true)} />
+        <ConfirmLine
+          k="When"
+          v={apt ? formatWhen(apt.startsAt) : '—'}
+          action="Reschedule"
+          onClick={() => push({ name: 'schedule' })}
+        />
         <ConfirmLine k="Booking ID" v={apt?.bookingId ?? 'MC-4419-83'} />
         <ConfirmLine k="Paid" v={`${rupees(apt?.fee ?? 1000)}, ${apt?.payment ?? 'Visa 4417'}`} />
-        <div style={{ padding: '18px 22px', display: 'grid', gap: 8 }}>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              if (apt) push({ name: 'preConsult', id: apt.id })
-            }}
-          >
-            Prepare for the consultation
-          </Button>
-          <div className="row" style={{ gap: 8 }}>
-            <Button variant="ghost" style={{ flex: 1 }} onClick={() => {}}>
-              Add to calendar
-            </Button>
-            <Button variant="ghost" style={{ flex: 1 }} onClick={() => push({ name: 'schedule' })}>
-              Reschedule
-            </Button>
-          </div>
-        </div>
-      </div>
-      <div className="sticky-cta">
-        <Button
-          block
-          variant="accent"
-          onClick={() => {
-            setTab('appointments')
-            resetToTabs()
-          }}
+        <button
+          className="linkish"
+          style={{ display: 'block', padding: '12px 22px 4px', fontSize: 13 }}
+          onClick={() => showToast('Added to calendar')}
         >
+          Add to calendar
+        </button>
+      </div>
+      <div className="sticky-cta" style={{ display: 'grid', gap: 8 }}>
+        <Button block variant="accent" onClick={goPrepare}>
+          {hospital ? 'Prepare for the visit' : 'Prepare for the call'}
+        </Button>
+        <Button block variant="ghost" onClick={finish}>
           Done
         </Button>
       </div>
+      {modeOpen && (
+        <Sheet onClose={() => setModeOpen(false)}>
+          <h2 className="h-serif" style={{ marginTop: 0 }}>
+            How do you want to be seen?
+          </h2>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Hospital stays in person. Online video uses the call checklist and waiting room.
+          </p>
+          <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+            <Button
+              variant={hospital ? 'primary' : 'ghost'}
+              block
+              onClick={() => {
+                setDraft({ kind: 'clinic' })
+                if (apt) setAppointmentKind(apt.id, 'clinic')
+                setModeOpen(false)
+              }}
+            >
+              Hospital visit
+            </Button>
+            <Button
+              variant={!hospital ? 'primary' : 'ghost'}
+              block
+              onClick={() => {
+                setDraft({ kind: 'video' })
+                if (apt) setAppointmentKind(apt.id, 'video')
+                setModeOpen(false)
+              }}
+            >
+              Online video
+            </Button>
+          </div>
+        </Sheet>
+      )}
+      {purposeOpen && (
+        <Sheet onClose={() => setPurposeOpen(false)}>
+          <h2 className="h-serif" style={{ marginTop: 0 }}>
+            {hospital ? 'What kind of hospital visit?' : 'What kind of consultation?'}
+          </h2>
+          <p className="muted" style={{ marginTop: 0 }}>
+            This changes what we ask you to bring.
+          </p>
+          <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+            {VISIT_PURPOSES.map((p) => (
+              <Button
+                key={p.id}
+                variant={purpose === p.id ? 'primary' : 'ghost'}
+                block
+                onClick={() => {
+                  setDraft({ visitPurpose: p.id })
+                  if (apt) setVisitPurpose(apt.id, p.id)
+                  setPurposeOpen(false)
+                }}
+              >
+                {p.label}
+              </Button>
+            ))}
+          </div>
+        </Sheet>
+      )}
     </div>
   )
 }
@@ -963,7 +1121,7 @@ export function AppointmentsScreen() {
                 </div>
                 <div style={{ color: 'var(--ink-soft)', fontSize: 13, margin: '4px 0 0' }}>
                   {d.name} · {d.specialty.toLowerCase()}
-                  {video ? '' : ' · Rowan Cross'}
+                  {video ? '' : ` · ${d.location}`}
                 </div>
               </button>
               <div style={{ padding: '0 22px 16px' }}>
@@ -1013,7 +1171,9 @@ export function AppointmentScreen({ id }: { id: string }) {
           >
             <div className="loc-grid" style={{ opacity: 0.4 }} />
             <div style={{ position: 'relative', zIndex: 1 }}>
-              <div className="eyebrow-accent">Rowan Cross · 12 min</div>
+              <div className="eyebrow-accent">
+                {d.location} · {d.distance ?? '12 min away'}
+              </div>
               <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>Cardiology, second floor</div>
               <p style={{ margin: '8px 0 0', fontSize: 13, color: 'var(--ink-2)', lineHeight: 1.45 }}>
                 Arrive by 10:15. Photo ID for first visits. Room posted at the desk on the day.
@@ -1024,7 +1184,7 @@ export function AppointmentScreen({ id }: { id: string }) {
         {a.kind === 'clinic' && (
           <div style={{ marginTop: 4, borderTop: '0.8px solid var(--line)' }}>
             {[
-              ['Hospital', 'Rowan Cross'],
+              ['Hospital', d.location],
               ['Department', 'Cardiology, 2nd floor'],
               ['Doctor', d.name],
               ['Fee', rupees(a.fee)],
@@ -1096,18 +1256,61 @@ export function PreConsultScreen({ id }: { id: string }) {
   const { pop, push, appointments } = useApp()
   const a = appointments.find((x) => x.id === id)
   if (!a) return null
+  const hospital = a.kind === 'clinic'
   const [m, setM] = useState(() => minsUntil(a.startsAt))
   useEffect(() => {
     const t = window.setInterval(() => setM(minsUntil(a.startsAt)), 10000)
     return () => window.clearInterval(t)
   }, [a.startsAt])
-  const [done, setDone] = useState<string[]>([])
-  const items = [
-    'Photos of the rash in daylight',
-    'Any creams you’ve already tried',
-    'Your current prescriptions',
-    'Somewhere with decent light to sit',
-  ]
+  const [done, setDone] = useState<number[]>([])
+  const items = prepChecklist(a.kind, a.visitPurpose)
+
+  if (hospital) {
+    return (
+      <div className="nav-stack">
+        <BackHeader onBack={pop} />
+        <div className="screen">
+          <div style={{ padding: '0 22px 16px' }}>
+            <p className="eyebrow-accent" style={{ margin: 0 }}>
+              {visitPurposeLabel(a.visitPurpose)} · hospital
+            </p>
+            <h1 className="h-serif" style={{ fontSize: 28, margin: '8px 0 0' }}>
+              Before you go
+            </h1>
+            <p className="muted" style={{ margin: '8px 0 0', fontSize: 13 }}>
+              {done.length} of {items.length} done
+            </p>
+          </div>
+          <hr className="rule" />
+          {items.map(([title, sub], i) => {
+            const on = done.includes(i)
+            return (
+              <button
+                key={title}
+                className="list-row"
+                style={{ display: 'flex', alignItems: 'flex-start', gap: 13, textAlign: 'left' }}
+                onClick={() => setDone((list) => (on ? list.filter((n) => n !== i) : [...list, i]))}
+              >
+                <span className={`check ${on ? 'on' : ''}`} />
+                <span>
+                  <strong style={{ display: 'block', fontSize: 14, fontWeight: 600 }}>{title}</strong>
+                  <span className="muted" style={{ fontSize: 11 }}>
+                    {sub}
+                  </span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="sticky-cta">
+          <Button block variant="accent" onClick={() => push({ name: 'checkin', id })}>
+            See appointment day view
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="nav-stack">
       <BackHeader onBack={pop} />
@@ -1133,13 +1336,13 @@ export function PreConsultScreen({ id }: { id: string }) {
           ))}
         </div>
         <p className="eyebrow" style={{ padding: '15px 22px 8px' }}>
-          Bring to the call
+          {visitPurposeLabel(a.visitPurpose)} · bring to the call
         </p>
-        {items.map((it) => {
-          const on = done.includes(it)
+        {items.map(([title, sub], i) => {
+          const on = done.includes(i)
           return (
             <button
-              key={it}
+              key={title}
               className="row"
               style={{
                 width: '100%',
@@ -1147,11 +1350,17 @@ export function PreConsultScreen({ id }: { id: string }) {
                 borderBottom: '0.8px solid var(--line)',
                 gap: 13,
                 textAlign: 'left',
+                alignItems: 'flex-start',
               }}
-              onClick={() => setDone((list) => (on ? list.filter((x) => x !== it) : [...list, it]))}
+              onClick={() => setDone((list) => (on ? list.filter((x) => x !== i) : [...list, i]))}
             >
               <span className={`check ${on ? 'on' : ''}`} />
-              <span style={{ fontSize: 14 }}>{it}</span>
+              <span>
+                <strong style={{ display: 'block', fontSize: 14 }}>{title}</strong>
+                <span className="muted" style={{ fontSize: 11 }}>
+                  {sub}
+                </span>
+              </span>
             </button>
           )
         })}

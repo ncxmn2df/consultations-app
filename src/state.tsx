@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { DEFAULT_NEED, seedAppointments } from './data'
-import type { Appointment, ConsultKind, Route, TabId } from './types'
+import type { Appointment, ConsultKind, Route, TabId, VisitPurpose } from './types'
 
 export type Draft = {
   doctorId: string | null
@@ -8,6 +8,8 @@ export type Draft = {
   slot: number | null
   fee: number | null
   need: string
+  visitPurpose: VisitPurpose
+  fromDoctor: boolean
 }
 
 type Ctx = {
@@ -27,6 +29,8 @@ type Ctx = {
   confirmBooking: () => Appointment | null
   cancelAppointment: (id: string) => void
   updateAppointmentSlot: (id: string, slot: number) => void
+  setVisitPurpose: (id: string, purpose: VisitPurpose) => void
+  setAppointmentKind: (id: string, kind: ConsultKind) => void
   toast: string | null
   showToast: (s: string) => void
 }
@@ -42,6 +46,8 @@ export function AppState({ children }: { children: ReactNode }) {
     slot: null,
     fee: null,
     need: DEFAULT_NEED,
+    visitPurpose: 'first',
+    fromDoctor: false,
   })
   const [appointments, setAppointments] = useState(seedAppointments)
   const [lastBookedId, setLastBookedId] = useState<string | null>(null)
@@ -82,6 +88,7 @@ export function AppState({ children }: { children: ReactNode }) {
         status: 'upcoming',
         payment: 'Visa 4417',
         bookingId: `MC-${Math.floor(1000 + Math.random() * 8999)}-${Math.floor(10 + Math.random() * 89)}`,
+        visitPurpose: draft.visitPurpose,
       }
       setAppointments((list) => [apt, ...list])
       setLastBookedId(apt.id)
@@ -91,6 +98,10 @@ export function AppState({ children }: { children: ReactNode }) {
       setAppointments((list) => list.map((a) => (a.id === id ? { ...a, status: 'cancelled' } : a))),
     updateAppointmentSlot: (id, slot) =>
       setAppointments((list) => list.map((a) => (a.id === id ? { ...a, startsAt: slot } : a))),
+    setVisitPurpose: (id, purpose) =>
+      setAppointments((list) => list.map((a) => (a.id === id ? { ...a, visitPurpose: purpose } : a))),
+    setAppointmentKind: (id, kind) =>
+      setAppointments((list) => list.map((a) => (a.id === id ? { ...a, kind } : a))),
     toast,
     showToast: (s) => {
       setToast(s)

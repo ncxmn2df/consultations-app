@@ -1,4 +1,4 @@
-import type { Appointment, ConsultOption, Doctor, Review } from './types'
+import type { Appointment, ConsultKind, ConsultOption, Doctor, Review, VisitPurpose } from './types'
 
 export const PATIENT = {
   firstName: 'Rakshit',
@@ -95,11 +95,12 @@ export const doctors: Doctor[] = [
     about:
       'Arjun specialises in calm, precise heart care. He explains ECGs in plain language and never books a test the story does not need.',
     expertise: ['Hypertension', 'Cholesterol', 'Palpitations', 'Post-procedure follow-up'],
-    why: 'Cardiology at Rowan Cross, 12 minutes away, tomorrow morning.',
+    why: 'Cardiology at Venkateshwar Hospital, Dwarka — 12 minutes away, tomorrow morning.',
     initials: 'AM',
     availableToday: false,
     nextSlot: 'Tomorrow 10:30',
-    location: 'Rowan Cross, cardiology second floor',
+    location: 'Venkateshwar Hospital, Dwarka',
+    distance: '12 min away',
     patientsHelped: '3,100+',
   },
   {
@@ -114,12 +115,73 @@ export const doctors: Doctor[] = [
     languages: ['English'],
     about: 'Leah covers the same cardiology desk when Arjun’s list is full — Friday mornings, same floor.',
     expertise: ['Hypertension', 'Chest pain work-up'],
-    why: 'Friday morning at Rowan Cross if tomorrow is taken.',
+    why: 'Friday morning at Max Super Speciality Hospital, Dwarka if tomorrow is taken.',
     initials: 'LF',
     availableToday: false,
     nextSlot: 'Friday 08:45',
-    location: 'Rowan Cross',
+    location: 'Max Super Speciality Hospital, Dwarka',
+    distance: '14 min away',
     patientsHelped: '900+',
+  },
+  {
+    id: 'sagarika',
+    name: 'Maj Gen (Dr.) Sagarika Patyal SM, VSM (Retd.)',
+    specialty: 'Cataract Eye Surgery',
+    credentials: 'SM, VSM (Retd.)',
+    years: 32,
+    rating: 4.8,
+    reviews: 276,
+    fee: 1000,
+    languages: ['English', 'Hindi'],
+    about: 'Cataract and anterior segment surgery at Centre of Sight, Dwarka — precise, unhurried explanations.',
+    expertise: ['Cataract', 'Lens implant', 'Anterior segment'],
+    why: 'Centre of Sight is five minutes from Sector 12 — earliest slot tomorrow morning.',
+    initials: 'SP',
+    availableToday: true,
+    nextSlot: 'Tomorrow 09:00',
+    location: 'Centre of Sight, Dwarka',
+    distance: '5 min away',
+    patientsHelped: '6,200+',
+  },
+  {
+    id: 'rajeev',
+    name: 'Dr Rajeev Verma',
+    specialty: 'Orthopaedics',
+    credentials: 'MBBS | MS (Orthopaedics)',
+    years: 18,
+    rating: 4.7,
+    reviews: 221,
+    fee: 1000,
+    languages: ['English', 'Hindi'],
+    about: 'Joints, sports injuries, and a clear plan — Manipal Hospital Dwarka, ten minutes from home.',
+    expertise: ['Knee', 'Shoulder', 'Sports injury', 'Joint pain'],
+    why: 'Manipal Hospital, Dwarka — 10 minutes, same-week orthopaedic slots.',
+    initials: 'RV',
+    availableToday: true,
+    nextSlot: 'Today 18:00',
+    location: 'Manipal Hospital, Dwarka',
+    distance: '10 min away',
+    patientsHelped: '2,800+',
+  },
+  {
+    id: 'madhukar',
+    name: 'Dr Madhukar Bhardwaj',
+    specialty: 'Neurology',
+    credentials: 'MBBS | D.N.B (Neurology)',
+    years: 16,
+    rating: 4.6,
+    reviews: 164,
+    fee: 1000,
+    languages: ['English', 'Hindi'],
+    about: 'Headache, stroke follow-up, and nerve studies explained in plain language at Aakash Hospital, Dwarka.',
+    expertise: ['Headache', 'Stroke follow-up', 'Neuropathy'],
+    why: 'Aakash Hospital, Dwarka — neurology without a six-week wait.',
+    initials: 'MB',
+    availableToday: false,
+    nextSlot: 'Tomorrow 11:15',
+    location: 'Aakash Hospital, Dwarka',
+    distance: '11 min away',
+    patientsHelped: '1,900+',
   },
 ]
 
@@ -157,7 +219,7 @@ export const consultOptions = (fee: number): ConsultOption[] => [
     duration: '15 min',
     price: fee,
     availability: 'Soonest',
-    includes: ['Video with a dermatologist from wherever you are.'],
+    includes: ['Video with a specialist from wherever you are.'],
   },
   {
     kind: 'clinic',
@@ -212,6 +274,7 @@ export function seedAppointments(): Appointment[] {
       status: 'upcoming',
       payment: 'Visa 4417',
       bookingId: 'MC-7731-04',
+      visitPurpose: 'first',
     },
     {
       id: 'apt-live',
@@ -222,10 +285,89 @@ export function seedAppointments(): Appointment[] {
       status: 'upcoming',
       payment: 'Visa 4417',
       bookingId: 'MC-4419-83',
+      visitPurpose: 'first',
     },
   ]
 }
 
 export function doctorById(id: string) {
   return doctors.find((d) => d.id === id) ?? doctors[0]
+}
+
+export function practiceLine(d: Doctor) {
+  if (d.location === 'Online') return `${d.specialty} · ${d.years} yrs · Online`
+  const travel = d.distance ? ` · ${d.distance}` : ''
+  return `${d.specialty} · ${d.years} yrs · ${d.location}${travel}`
+}
+
+export const VISIT_PURPOSES: { id: VisitPurpose; label: string }[] = [
+  { id: 'first', label: 'First-time visit' },
+  { id: 'second-opinion', label: 'Second opinion' },
+  { id: 'during', label: 'During treatment' },
+  { id: 'follow-up', label: 'Treatment follow-up' },
+]
+
+export function visitPurposeLabel(id: VisitPurpose) {
+  return VISIT_PURPOSES.find((p) => p.id === id)?.label ?? 'First-time visit'
+}
+
+export function prepChecklist(kind: ConsultKind, purpose: VisitPurpose): [string, string][] {
+  if (kind === 'clinic') {
+    const hospital: Record<VisitPurpose, [string, string][]> = {
+      first: [
+        ['Photo ID', 'Reception asks for this on a first hospital visit'],
+        ['Blood reports', 'CBC, sugar, thyroid or other labs from the last six months'],
+        ['Previous prescription', 'What was written last, even if you stopped it'],
+        ['Current medicines', 'Names and doses, including supplements'],
+        ['Diagnostics already done', 'ECG, scan or X-ray — a photo in the gallery is enough'],
+        ['What you are suffering from', 'When it started, and what makes it worse'],
+      ],
+      'second-opinion': [
+        ['Previous doctor’s notes', 'OPD or discharge summary from the first opinion'],
+        ['Existing diagnostics', 'Scans and labs the other doctor used'],
+        ['Current medicines', 'Exactly what you take now'],
+        ['Questions for this visit', 'What you want confirmed or ruled out'],
+      ],
+      during: [
+        ['Upcoming reports', 'Tests already booked or due this week'],
+        ['Latest diagnostics', 'Most recent scan or lab printout'],
+        ['Current medicines', 'Including any dose changed last time'],
+        ['How treatment is going', 'What improved, what did not'],
+      ],
+      'follow-up': [
+        ['Reports since last visit', 'Anything done after the last appointment'],
+        ['Medicine changes', 'Started, stopped, or side effects'],
+        ['Symptoms that remain', 'What still bothers you at home'],
+        ['Upcoming diagnostics', 'Tests the last visit asked you to complete'],
+      ],
+    }
+    return hospital[purpose]
+  }
+  const online: Record<VisitPurpose, [string, string][]> = {
+    first: [
+      ['Photos of the concern in daylight', 'Clear, recent, no filters'],
+      ['Any medicines or creams already tried', 'What helped, what did not'],
+      ['Your current prescriptions', 'Including supplements'],
+      ['A quiet place with decent light', 'For the video itself'],
+    ],
+    'second-opinion': [
+      ['Notes from the first doctor', 'Even a photo of the letter is enough'],
+      ['Existing reports', 'Labs or scans you already have'],
+      ['Current medicines', 'What you were told to continue'],
+      ['Your questions', 'What you want a second view on'],
+    ],
+    during: [
+      ['Latest reports', 'Anything since treatment started'],
+      ['Current medicines', 'Dose changes included'],
+      ['How you have been', 'Better, same, or worse'],
+      ['A quiet room for the call', 'Camera and mic ready'],
+    ],
+    'follow-up': [
+      ['What changed since last call', 'Symptoms, sleep, side effects'],
+      ['Medicine list as of today', 'Started or stopped'],
+      ['Reports due or done', 'If the last visit asked for tests'],
+      ['A quiet room for the call', 'Camera and mic ready'],
+    ],
+  }
+  return online[purpose]
 }

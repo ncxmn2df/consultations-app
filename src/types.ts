@@ -1,5 +1,7 @@
 export type ConsultKind = 'video' | 'audio' | 'clinic'
 
+export type VisitPurpose = 'first' | 'second-opinion' | 'during' | 'follow-up'
+
 export type Doctor = {
   id: string
   name: string
@@ -17,6 +19,7 @@ export type Doctor = {
   availableToday: boolean
   nextSlot: string
   location: string
+  distance?: string
   patientsHelped: string
 }
 
@@ -47,6 +50,7 @@ export type Appointment = {
   status: 'upcoming' | 'live' | 'cancelled'
   payment: string
   bookingId: string
+  visitPurpose: VisitPurpose
 }
 
 export type TabId = 'home' | 'search' | 'appointments' | 'alerts' | 'account'
@@ -54,6 +58,8 @@ export type TabId = 'home' | 'search' | 'appointments' | 'alerts' | 'account'
 export type Route =
   | { name: 'splash' }
   | { name: 'onboard' }
+  | { name: 'onboardCare' }
+  | { name: 'onboardArrive' }
   | { name: 'location' }
   | { name: 'tabs' }
   | { name: 'need' }

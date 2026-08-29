@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { ConsultKind, Doctor } from './types'
-import { rupees } from './data'
+import { practiceLine, rupees } from './data'
 import { tap } from './motion'
 import { asset } from './asset'
 
@@ -165,10 +165,15 @@ export function DoctorRow({
       <div className="row" style={{ alignItems: 'flex-start', gap: 14 }}>
         <Portrait doctor={doctor} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 800, fontSize: 18, lineHeight: '20.7px' }}>{doctor.name}</div>
-          <div className="muted" style={{ fontSize: 12, marginTop: 3, color: 'var(--ink-soft)' }}>
-            {doctor.specialty} · {doctor.years} yrs · {doctor.languages.slice(0, 2).join(', ')}
+          <div style={{ fontWeight: 800, fontSize: 17, lineHeight: '21px' }}>{doctor.name}</div>
+          <div className="muted" style={{ fontSize: 12, marginTop: 3, color: 'var(--ink-soft)', lineHeight: 1.4 }}>
+            {practiceLine(doctor)}
           </div>
+          {doctor.location !== 'Online' && (
+            <div className="muted" style={{ fontSize: 12, marginTop: 2, color: 'var(--ink-soft)' }}>
+              {doctor.credentials}
+            </div>
+          )}
           <div className="row" style={{ marginTop: 7, gap: 12, flexWrap: 'wrap' }}>
             <span className="eyebrow-accent" style={{ fontSize: 14, letterSpacing: 0, fontWeight: 800 }}>
               {doctor.nextSlot}
