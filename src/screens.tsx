@@ -408,7 +408,7 @@ export function DoctorsScreen() {
     <div className="nav-stack">
       <BackHeader onBack={pop} />
       <div className="screen">
-        <div className="row space-between" style={{ padding: '0 22px 14px', alignItems: 'flex-end' }}>
+        <div className="row space-between" style={{ padding: '16px 22px 14px', alignItems: 'center', overflow: 'visible' }}>
           <div>
             <p className="eyebrow-accent" style={{ margin: 0 }}>
               {online ? 'Online · Dermatology' : 'Hospital · Cardiology'}
@@ -418,8 +418,10 @@ export function DoctorsScreen() {
             </h1>
           </div>
           <button className="filter-btn" aria-label="Filter, 2 applied" onClick={() => setFilters(true)}>
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
-              <path d="M2 4h14M4.5 9h9M7 14h4" stroke="currentColor" strokeWidth="1.8" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <rect x="4" y="6" width="16" height="2" />
+              <rect x="6" y="11" width="12" height="2" />
+              <rect x="8" y="16" width="8" height="2" />
             </svg>
             <span className="filter-count">2</span>
           </button>
@@ -1005,11 +1007,6 @@ export function SuccessScreen() {
   const [purposeOpen, setPurposeOpen] = useState(false)
   const purpose = apt?.visitPurpose ?? draft.visitPurpose
 
-  function goPrepare() {
-    if (!apt) return
-    push(hospital ? { name: 'prep', id: apt.id } : { name: 'preConsult', id: apt.id })
-  }
-
   function finish() {
     setTab('appointments')
     resetToTabs()
@@ -1056,11 +1053,8 @@ export function SuccessScreen() {
           Add to calendar
         </button>
       </div>
-      <div className="sticky-cta" style={{ display: 'grid', gap: 8 }}>
-        <Button block variant="accent" onClick={goPrepare}>
-          {hospital ? 'Prepare for the visit' : 'Prepare for the call'}
-        </Button>
-        <Button block variant="ghost" onClick={finish}>
+      <div className="sticky-cta">
+        <Button block variant="accent" onClick={finish}>
           Done
         </Button>
       </div>

@@ -159,7 +159,6 @@ export function DoctorRow({
             Recommended for you
           </div>
           <i className="found-rule" aria-hidden />
-          <p className="found-whisper">Care, found for you</p>
         </>
       )}
       <div className="row" style={{ alignItems: 'flex-start', gap: 14 }}>
