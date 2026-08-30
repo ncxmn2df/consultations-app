@@ -19,9 +19,9 @@
   --danger: #ec3013;
   --danger-soft: #fff2ef;
   --ok: #ae1800;
-  --shadow-sm: none;
-  --shadow: none;
-  --shadow-sheet: 0 -14px 34px -18px rgba(32, 30, 29, 0.28);
+  --shadow-sm: 0 4px 16px rgba(32, 30, 29, 0.07);
+  --shadow: 0 8px 28px rgba(32, 30, 29, 0.1);
+  --shadow-sheet: 0 -16px 48px rgba(32, 30, 29, 0.16);
   --r-sm: 0px;
   --r-md: 0px;
   --r-lg: 0px;
@@ -123,7 +123,9 @@ img {
   display: flex;
   flex-direction: column;
   background: var(--canvas);
-  background-image: var(--glow);
+  background-image: var(--glow),
+    repeating-linear-gradient(0deg, rgba(32, 30, 29, 0.035) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, rgba(32, 30, 29, 0.025) 0 1px, transparent 1px 16px);
   border-radius: 47px;
   overflow: hidden;
   overflow-x: hidden;
@@ -131,27 +133,7 @@ img {
 }
 
 .device-screen::after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: 30;
-  opacity: 0.045;
-  mix-blend-mode: multiply;
-  background-image: repeating-linear-gradient(
-      0deg,
-      rgba(32, 30, 29, 0.35) 0,
-      rgba(32, 30, 29, 0.35) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(32, 30, 29, 0.2) 0,
-      rgba(32, 30, 29, 0.2) 1px,
-      transparent 1px,
-      transparent 4px
-    );
+  display: none;
 }
 
 @media (max-width: 900px), (hover: none) and (pointer: coarse) {
@@ -497,8 +479,9 @@ img {
   min-height: 32px;
   padding: 6px 11px;
   border-radius: 0;
-  border: 1px solid #bab6b6;
-  background: transparent;
+  border: 0.8px solid var(--line);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
   font-size: 12px;
   font-weight: 400;
   color: var(--ink);
@@ -561,10 +544,10 @@ img {
 }
 
 .card {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.62), rgba(250, 246, 246, 0.34));
-  border: 0.8px solid rgba(32, 30, 29, 0.4);
+  background: #fff;
+  border: 0.8px solid var(--line);
   border-radius: 0;
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
   transition: border-color var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
@@ -574,7 +557,7 @@ img {
 
 .card.soonest {
   border-color: var(--accent);
-  background: linear-gradient(150deg, rgba(255, 242, 239, 0.72), rgba(255, 255, 255, 0.34));
+  background: #fff;
 }
 
 .need-quote {
@@ -784,28 +767,36 @@ img {
 
 .sticky-cta {
   padding: 14px var(--gutter) calc(18px + var(--safe-bot));
+  position: relative;
+  z-index: 3;
+  background: #fff;
+  border-top: 0.8px solid var(--line);
+  box-shadow: 0 -8px 24px rgba(32, 30, 29, 0.06);
+}
+
+.nav-stack:has(.sheet-backdrop) .sticky-cta {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .sheet-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(14, 13, 13, 0.42);
-  z-index: 20;
+  z-index: 40;
   display: flex;
   align-items: flex-end;
 }
 
 .sheet {
   width: 100%;
-  background: var(--glass-fill);
-  border-top: 1px solid var(--glass-stroke);
+  background: #fff;
+  border-top: 0.8px solid var(--line);
   border-radius: 0;
   padding: 10px var(--gutter) calc(24px + var(--safe-bot));
   box-shadow: var(--shadow-sheet);
   max-height: 86%;
   overflow: auto;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
 .sheet-handle {
@@ -897,7 +888,7 @@ img {
   padding: 14px 16px;
   font-size: 14px;
   font-weight: 600;
-  z-index: 30;
+  z-index: 50;
   text-align: center;
 }
 
@@ -1017,18 +1008,18 @@ img {
 }
 
 .glass-card {
-  background: var(--glass-fill);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-stroke);
-  box-shadow: inset 1.6px 0 0 var(--accent);
+  background: #fff;
+  border: 0.8px solid var(--line);
+  box-shadow: var(--shadow-sm);
   transition: box-shadow var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
 }
 
 .why-box {
-  background: var(--accent-soft);
+  background: #fff;
   padding: 15px 14px 12px;
   color: var(--accent-ink);
+  border: 0.8px solid var(--line);
+  box-shadow: var(--shadow-sm);
 }
 
 .seg {
@@ -1191,10 +1182,9 @@ img {
   z-index: 1;
   width: 100%;
   padding: 24px 23px 23px;
-  background: var(--glass-fill);
-  border: 1px solid var(--glass-stroke);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+  background: #fff;
+  border: 0.8px solid var(--line);
+  box-shadow: var(--shadow);
   animation: sheet-up var(--dur-slow) var(--ease-out);
 }
 
@@ -1536,8 +1526,8 @@ img {
 
 .visit-list .visit-card-tap {
   background: #fff;
-  border: 0.8px solid rgba(32, 30, 29, 0.4);
-  box-shadow: inset 2.4px 0 0 var(--accent);
+  border: 0.8px solid var(--line);
+  box-shadow: var(--shadow-sm);
 }
 
 .visit-card-chevron {

@@ -42,7 +42,6 @@ function OpenSlotCard({ doctor }: { doctor: (typeof doctors)[number] }) {
   const clinic = doctor.location !== 'Online'
   return (
     <div className="visit-card glass-card">
-      <div className="loc-grid" style={{ opacity: 0.28 }} />
       <div className="visit-card-body">
         <div className="row space-between" style={{ alignItems: 'flex-start', gap: 10 }}>
           <span className="eyebrow-accent">Next open · {doctor.nextSlot}</span>
@@ -87,7 +86,6 @@ function NextVisitCard({ id }: { id: string }) {
       : formatWhen(a.startsAt)
   return (
     <div className="visit-card glass-card">
-      <div className="loc-grid" style={{ opacity: 0.28 }} />
       <div className="visit-card-body">
         <div className="row space-between" style={{ alignItems: 'flex-start', gap: 10 }}>
           <span className="eyebrow-accent">
@@ -1168,7 +1166,6 @@ export function AppointmentsScreen() {
             const d = doctorById(a.doctorId)
             return (
               <div key={a.id} className="visit-card glass-card visit-card-tap">
-                <div className="loc-grid" style={{ opacity: 0.28 }} />
                 <div className="visit-card-body">
                   <span className="eyebrow">Cancelled</span>
                   <div className="visit-card-name">{formatWhen(a.startsAt)}</div>
@@ -1191,7 +1188,6 @@ export function AppointmentsScreen() {
                   push({ name: 'appointment', id: a.id })
                 }}
               >
-                <div className="loc-grid" style={{ opacity: 0.28 }} />
                 <div className="visit-card-body">
                   <div className="row space-between" style={{ alignItems: 'center', gap: 10 }}>
                     <span className="eyebrow">{video ? 'Video' : 'Hospital'}</span>
@@ -1238,10 +1234,9 @@ export function AppointmentScreen({ id }: { id: string }) {
         {a.kind === 'clinic' && (
           <div
             className="glass-card"
-            style={{ marginTop: 18, padding: '16px 16px 14px', position: 'relative', overflow: 'hidden' }}
+            style={{ marginTop: 18, padding: '16px 16px 14px' }}
           >
-            <div className="loc-grid" style={{ opacity: 0.4 }} />
-            <div style={{ position: 'relative', zIndex: 1 }}>
+            <div>
               <div className="eyebrow-accent">
                 {d.location} · {d.distance ?? '12 min away'}
               </div>
