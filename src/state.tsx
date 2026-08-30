@@ -10,6 +10,8 @@ export type Draft = {
   need: string
   visitPurpose: VisitPurpose
   fromDoctor: boolean
+  inPerson: 'hospital' | 'clinical'
+  rescheduleId: string | null
 }
 
 type Ctx = {
@@ -48,6 +50,8 @@ export function AppState({ children }: { children: ReactNode }) {
     need: DEFAULT_NEED,
     visitPurpose: 'first',
     fromDoctor: false,
+    inPerson: 'hospital',
+    rescheduleId: null,
   })
   const [appointments, setAppointments] = useState(seedAppointments)
   const [lastBookedId, setLastBookedId] = useState<string | null>(null)

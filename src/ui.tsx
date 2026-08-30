@@ -174,6 +174,13 @@ export function DoctorRow({
               {doctor.credentials}
             </div>
           )}
+          {doctor.location !== 'Online' && (doctor.opdHours || doctor.clinicHours) && (
+            <div className="muted" style={{ fontSize: 12, marginTop: 4, color: 'var(--ink-soft)', lineHeight: 1.4 }}>
+              {doctor.opdHours}
+              {doctor.opdHours && doctor.clinicHours ? ' · ' : ''}
+              {doctor.clinicHours}
+            </div>
+          )}
           <div className="row" style={{ marginTop: 7, gap: 12, flexWrap: 'wrap' }}>
             <span className="eyebrow-accent" style={{ fontSize: 14, letterSpacing: 0, fontWeight: 800 }}>
               {doctor.nextSlot}
@@ -198,7 +205,7 @@ export function DoctorRow({
 }
 
 export function kindLabel(k: ConsultKind) {
-  return k === 'video' ? 'Online video' : k === 'audio' ? 'Audio' : 'Hospital visit'
+  return k === 'video' ? 'Online video' : k === 'audio' ? 'Audio' : 'Walk-in visit'
 }
 
 export function minsUntil(ts: number) {

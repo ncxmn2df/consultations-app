@@ -116,14 +116,14 @@ export function CheckinScreen({ id }: { id: string }) {
       <div className="screen">
         <div style={{ padding: '0 22px 16px' }}>
           <p className="eyebrow-accent" style={{ margin: 0 }}>
-            Not checked in yet
+            Appointment day
           </p>
           <h1 className="h-serif" style={{ fontSize: 29, margin: '8px 0 0', letterSpacing: '-0.75px' }}>
             You’re near {place}
           </h1>
-          <p style={{ color: 'var(--ink-2)', fontSize: 14, lineHeight: '21.7px', margin: '12px 0 0' }}>
-            We can see you’re within 200 metres. Check in from here and skip the reception queue — or do it at the desk
-            if you’d rather.
+          <p style={{ color: 'var(--ink-2)', fontSize: 15, fontWeight: 400, lineHeight: 1.45, margin: '12px 0 0' }}>
+            This is today’s visit. When you’re at the hospital, tap I’ve arrived — reception already has your name, or
+            you can still check in at the desk.
           </p>
         </div>
         <MapStrip label="Now" />
@@ -146,7 +146,7 @@ export function CheckinScreen({ id }: { id: string }) {
             }, 420)
           }}
         >
-          {busy ? 'Checking in…' : 'Check in now'}
+          {busy ? 'Checking in…' : 'I’ve arrived'}
         </Button>
       </div>
     </div>
@@ -167,13 +167,13 @@ export function ReadyScreen({ id }: { id: string }) {
       <div className="screen">
         <div style={{ padding: '0 22px 16px' }}>
           <p className="eyebrow-accent" style={{ margin: 0 }}>
-            Ready
+            Checked in
           </p>
           <h1 className="h-serif" style={{ fontSize: 29, margin: '8px 0 0', letterSpacing: '-0.75px' }}>
             Dr {last} is ready for you
           </h1>
-          <p style={{ color: 'var(--ink-2)', fontSize: 14, lineHeight: '21.7px', margin: '12px 0 0' }}>
-            Room 2.14, second floor, on the left past the lifts.
+          <p style={{ color: 'var(--ink-2)', fontSize: 15, fontWeight: 400, lineHeight: 1.45, margin: '12px 0 0' }}>
+            Go to Room 2.14, second floor, on the left past the lifts. Show this screen at the door if asked.
           </p>
         </div>
         <MapStrip label="Now" />
@@ -191,7 +191,7 @@ export function ReadyScreen({ id }: { id: string }) {
             resetToTabs()
           }}
         >
-          Go to the visit
+          Go to Room 2.14
         </Button>
       </div>
     </div>

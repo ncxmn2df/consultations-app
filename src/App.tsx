@@ -11,6 +11,8 @@ import {
   HomeScreen,
   NeedScreen,
   NeedTextScreen,
+  NotificationsScreen,
+  PolicyScreen,
   PaymentScreen,
   PreConsultScreen,
   ScheduleScreen,
@@ -177,6 +179,10 @@ function StackView() {
       return <CheckinScreen id={top.id} />
     case 'ready':
       return <ReadyScreen id={top.id} />
+    case 'notifications':
+      return <NotificationsScreen />
+    case 'policy':
+      return <PolicyScreen />
     case 'taken':
       return <TakenScreen />
     case 'preConsult':

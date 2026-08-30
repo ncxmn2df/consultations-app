@@ -21,6 +21,8 @@ export type Doctor = {
   location: string
   distance?: string
   patientsHelped: string
+  opdHours?: string
+  clinicHours?: string
 }
 
 export type Review = {
@@ -75,6 +77,8 @@ export type Route =
   | { name: 'prep'; id: string }
   | { name: 'checkin'; id: string }
   | { name: 'ready'; id: string }
+  | { name: 'notifications' }
+  | { name: 'policy' }
   | { name: 'taken' }
   | { name: 'preConsult'; id: string }
   | { name: 'waiting'; id: string }

@@ -654,6 +654,57 @@ img {
   font-weight: 600;
 }
 
+.filter-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--ink);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.filter-count {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-top: 16px;
+  border: 1px solid var(--ink);
+}
+
+.mode-toggle button {
+  min-height: 44px;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.mode-toggle button.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+.mode-toggle button + button {
+  border-left: 1px solid var(--ink);
+}
+
 .section-head {
   display: flex;
   align-items: baseline;
@@ -922,9 +973,9 @@ img {
 .need-start {
   justify-content: space-between;
   text-align: left;
-  min-height: 72px;
-  padding: 16px 16px 16px 18px;
-  gap: 12px;
+  min-height: 80px;
+  padding: 18px 18px 18px 20px;
+  gap: 14px;
 }
 
 .need-start span:first-child {
@@ -1422,32 +1473,82 @@ img {
 
 .home-hello {
   overflow-wrap: anywhere;
+  margin: 10px 0 0;
+}
+
+.home {
+  padding-bottom: 32px;
+}
+
+.home-head {
+  padding: 18px var(--gutter) 4px;
+}
+
+.home-block {
+  padding: 22px var(--gutter) 0;
+}
+
+.home-label {
+  margin: 0 0 12px;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
 .home-visits {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 0 14px;
+  gap: 14px;
+}
+
+.visit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 22px 24px;
 }
 
 .visit-card {
   position: relative;
   overflow: hidden;
   padding: 0;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  letter-spacing: -0.011em;
+}
+
+.visit-card:active {
+  transform: scale(0.992);
+}
+
+.visit-list .visit-card-tap {
+  background: #fff;
+  border: 0.8px solid rgba(32, 30, 29, 0.4);
+  box-shadow: inset 2.4px 0 0 var(--accent);
+}
+
+.visit-card-chevron {
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--accent);
+  line-height: 1;
 }
 
 .visit-card-body {
   position: relative;
   z-index: 1;
-  padding: 16px 16px 14px;
+  padding: 20px 20px 18px;
 }
 
 .visit-card-name {
   font-weight: 800;
   font-size: 17px;
   line-height: 1.25;
-  margin-top: 8px;
+  margin-top: 12px;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -1455,16 +1556,60 @@ img {
 .visit-card-meta {
   color: var(--ink-soft);
   font-size: 13px;
-  line-height: 1.4;
-  margin-top: 4px;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  text-align: left;
+  border-bottom: 0.8px solid var(--line);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: -0.011em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.account-k,
+.account-v {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+
+.account-v {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.visit-change {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: none;
 }
 
 .visit-cta {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 14px;
-  padding-top: 12px;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
   border-top: 0.8px solid var(--line);
 }
 
@@ -1475,6 +1620,42 @@ img {
   font-size: 13px;
   padding-left: 8px;
   padding-right: 8px;
+}
+
+.visit-cta-one {
+  grid-template-columns: 1fr;
+}
+
+.home-recents {
+  padding-bottom: 8px;
+}
+
+.home-recents-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.home-recent {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 16px 16px 18px;
+  border: 1px solid var(--line);
+  background: var(--glass-fill);
+}
+
+.home-recent-title {
+  font-weight: 800;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.home-recent-sub {
+  color: var(--ink-soft);
+  font-size: 12px;
+  margin-top: 6px;
+  line-height: 1.35;
 }
 
 @media (max-width: 360px) {

@@ -102,6 +102,8 @@ export const doctors: Doctor[] = [
     location: 'Venkateshwar Hospital, Dwarka',
     distance: '12 min away',
     patientsHelped: '3,100+',
+    opdHours: 'OPD 09:00–14:00',
+    clinicHours: 'Clinic 16:00–19:30',
   },
   {
     id: 'leah',
@@ -122,6 +124,8 @@ export const doctors: Doctor[] = [
     location: 'Max Super Speciality Hospital, Dwarka',
     distance: '14 min away',
     patientsHelped: '900+',
+    opdHours: 'OPD 08:30–13:30',
+    clinicHours: 'Clinic 15:30–19:00',
   },
   {
     id: 'sagarika',
@@ -142,6 +146,8 @@ export const doctors: Doctor[] = [
     location: 'Centre of Sight, Dwarka',
     distance: '5 min away',
     patientsHelped: '6,200+',
+    opdHours: 'OPD 09:00–13:00',
+    clinicHours: 'Clinic 15:00–18:30',
   },
   {
     id: 'rajeev',
@@ -162,6 +168,8 @@ export const doctors: Doctor[] = [
     location: 'Manipal Hospital, Dwarka',
     distance: '10 min away',
     patientsHelped: '2,800+',
+    opdHours: 'OPD 10:00–14:00',
+    clinicHours: 'Clinic 16:30–20:00',
   },
   {
     id: 'madhukar',
@@ -182,6 +190,8 @@ export const doctors: Doctor[] = [
     location: 'Aakash Hospital, Dwarka',
     distance: '11 min away',
     patientsHelped: '1,900+',
+    opdHours: 'OPD 09:30–13:30',
+    clinicHours: 'Clinic 16:00–19:00',
   },
 ]
 
@@ -223,7 +233,7 @@ export const consultOptions = (fee: number): ConsultOption[] => [
   },
   {
     kind: 'clinic',
-    title: 'Visit a hospital',
+    title: 'Walk-in visit',
     duration: '12 min travel',
     price: fee,
     availability: '3 nearby',
